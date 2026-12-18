@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import content from './content.js'
 import './App.css'
 
@@ -19,10 +19,195 @@ function ArrowIcon({ diagonal = false }) {
   )
 }
 
+function ReviewWritingScreen({ movie, onBack }) {
+  const [rating, setRating] = useState(0)
+  const [spoilerStatus, setSpoilerStatus] = useState('')
+  const [reviewText, setReviewText] = useState('')
+  const [ticketFile, setTicketFile] = useState('')
+  const [submitMessage, setSubmitMessage] = useState('')
+  const review = content.reviewScreen
+
+  return (
+    <div className="review-screen">
+      <header className="review-screen-header">
+        <div className="wordmark">
+          <span className="wordmark-mark" aria-hidden="true">
+            r
+          </span>
+          <span>{content.brand}</span>
+        </div>
+        <button className="review-back-button" type="button" onClick={onBack}>
+          <span aria-hidden="true">←</span>
+          {review.back}
+        </button>
+      </header>
+
+      <main className="review-composer section-shell">
+        <div className="review-page-heading">
+          <p className="eyebrow section-eyebrow">{review.eyebrow}</p>
+          <h1>{review.title}</h1>
+          <p className="section-description">{review.description}</p>
+        </div>
+
+        <div className="review-composer-grid">
+          <aside className="review-movie-summary">
+            <div className={`review-movie-poster movie-poster ${movie.posterClass}`}>
+              <span className="poster-grain" />
+              <span className="poster-title">{movie.title}</span>
+            </div>
+            <div className="review-movie-details">
+              <span>{review.movieLabel}</span>
+              <h2>{movie.title}</h2>
+              <p>{movie.releaseDate}</p>
+            </div>
+          </aside>
+
+          <form
+            className="review-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              setSubmitMessage(review.submitUnavailable)
+            }}
+          >
+            <fieldset className="rating-field">
+              <legend>{review.ratingLabel}</legend>
+              <div
+                className="rating-options"
+                role="radiogroup"
+                aria-label={review.ratingLabel}
+              >
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const fill = Math.max(0, Math.min(1, rating - star + 1))
+                  const halfRating = star - 0.5
+
+                  return (
+                    <span className="rating-star-wrap" key={star}>
+                      <svg
+                        className="rating-star-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <clipPath id={`rating-star-fill-${star}`}>
+                            <rect x="0" y="0" width={fill * 24} height="24" />
+                          </clipPath>
+                        </defs>
+                        <path
+                          className="rating-star-base"
+                          d="M12 2.5 14.9 8.6 21.6 9.5 16.8 14.2 17.9 20.9 12 17.7 6.1 20.9 7.2 14.2 2.4 9.5 9.1 8.6Z"
+                        />
+                        <path
+                          className="rating-star-fill"
+                          d="M12 2.5 14.9 8.6 21.6 9.5 16.8 14.2 17.9 20.9 12 17.7 6.1 20.9 7.2 14.2 2.4 9.5 9.1 8.6Z"
+                          clipPath={`url(#rating-star-fill-${star})`}
+                        />
+                      </svg>
+                      <label className="rating-half-hitbox is-left">
+                        <input
+                          type="radio"
+                          name="movie-rating"
+                          value={halfRating}
+                          checked={rating === halfRating}
+                          onChange={() => setRating(halfRating)}
+                          aria-label={`${review.ratingAriaPrefix} ${halfRating}${review.ratingUnit}`}
+                        />
+                      </label>
+                      <label className="rating-half-hitbox is-right">
+                        <input
+                          type="radio"
+                          name="movie-rating"
+                          value={star}
+                          checked={rating === star}
+                          onChange={() => setRating(star)}
+                          aria-label={`${review.ratingAriaPrefix} ${star}${review.ratingUnit}`}
+                        />
+                      </label>
+                    </span>
+                  )
+                })}
+              </div>
+              <p className="field-help">{review.ratingHelp}</p>
+            </fieldset>
+
+            <fieldset className="spoiler-field">
+              <legend>{review.spoilerLabel}</legend>
+              <p className="field-help">{review.spoilerHelp}</p>
+              <div className="spoiler-options">
+                {review.spoilerOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    className={`spoiler-option${spoilerStatus === option.value ? ' is-selected' : ''}`}
+                    type="button"
+                    aria-pressed={spoilerStatus === option.value}
+                    onClick={() => setSpoilerStatus(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="review-text-field">
+              <span>{review.reviewLabel}</span>
+              <textarea
+                value={reviewText}
+                onChange={(event) => setReviewText(event.target.value)}
+                placeholder={review.reviewPlaceholder}
+                rows={7}
+              />
+            </label>
+
+            <div className="ticket-field">
+              <div>
+                <h2>{review.ticketTitle}</h2>
+                <p>{review.ticketDescription}</p>
+              </div>
+              <label className="ticket-file-picker">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(event) =>
+                    setTicketFile(event.target.files?.[0]?.name ?? '')
+                  }
+                  aria-label={review.ticketUploadLabel}
+                />
+                <span>{ticketFile || review.ticketUploadLabel}</span>
+                <ArrowIcon diagonal />
+              </label>
+            </div>
+            <div className="review-submit-row">
+              <p className="review-submit-note">{review.submitNote}</p>
+              <button className="review-submit-button" type="submit">
+                {review.submitButton}
+                <ArrowIcon />
+              </button>
+            </div>
+            {submitMessage && (
+              <p className="review-submit-message" role="status">
+                {submitMessage}
+              </p>
+            )}
+          </form>
+        </div>
+      </main>
+    </div>
+  )
+}
+
 function App() {
   const [query, setQuery] = useState('')
   const [releasedOnly, setReleasedOnly] = useState(false)
   const [selectedMovie, setSelectedMovie] = useState(null)
+  const [isWritingReview, setIsWritingReview] = useState(false)
+
+  useEffect(() => {
+    function handlePopState(event) {
+      setIsWritingReview(event.state?.screen === 'write-review')
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   const movies = content.movies.filter((movie) => {
     const matchesQuery = movie.title
@@ -34,10 +219,18 @@ function App() {
 
   function chooseMovie(movie) {
     setSelectedMovie(movie)
-    document.getElementById('review-info')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
+    window.history.pushState({ screen: 'write-review' }, '', '#write-review')
+    setIsWritingReview(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (isWritingReview && selectedMovie) {
+    return (
+      <ReviewWritingScreen
+        movie={selectedMovie}
+        onBack={() => window.history.back()}
+      />
+    )
   }
 
   return (
